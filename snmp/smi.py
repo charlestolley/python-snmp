@@ -172,6 +172,9 @@ class OID(OBJECT_IDENTIFIER):
     def getIndex(self, prefix, cls = Integer, implied = False):
         return self.decodeIndex(prefix, cls, implied=implied)[0]
 
+    def getIndexAt(self, position, cls = Integer, implied = False):
+        return self.decodeIndexAt(position, cls, implied=implied)[0]
+
 zeroDotZero = OID(0, 0)
 
 class Sequence(SEQUENCE):

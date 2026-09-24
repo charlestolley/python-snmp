@@ -317,18 +317,14 @@ class OBJECT_IDENTIFIER(Primitive):
     def startswith(self, prefix):
         return self.subidentifiers[:len(prefix)] == prefix[:]
 
-    def decodeIndex(self, prefix_or_position, *types, implied = False):
-        if isinstance(prefix_or_position, int):
-            position = prefix_or_position
-        else:
-            prefix = prefix_or_position
+    def decodeIndex(self, prefix, *types, **kwargs):
+        if not self.startswith(prefix):
+            errmsg = f"\"{self}\" does not begin with \"{prefix}\""
+            raise self.BadPrefix(errmsg)
 
-            if not self.startswith(prefix):
-                errmsg = f"\"{self}\" does not begin with \"{prefix}\""
-                raise self.BadPrefix(errmsg)
+        return self.decodeIndexAt(len(prefix), *types, **kwargs)
 
-            position = len(prefix)
-
+    def decodeIndexAt(self, position, *types, implied = False):
         nums = self.CountingIterator(self.subidentifiers, position)
 
         index = []
