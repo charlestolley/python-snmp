@@ -422,10 +422,106 @@ class OBJECT_IDENTIFIERTest(unittest.TestCase):
             implied=True,
         )
 
-    def test_decodeIndex_accepts_int_for_position_instead_of_prefix(self):
+    def test_decodeIndexAt_accepts_int_for_position_instead_of_prefix(self):
         oid = OBJECT_IDENTIFIER.parse("1.3.6.1.2.1.2.2.1.2.35")
         index, = oid.decodeIndexAt(10, INTEGER)
         self.assertEqual(index, INTEGER(35))
+
+    def test_decodeIndexAt_raises_IndexDecodeError_if_leftovers(self):
+        self.assertRaises(
+            OBJECT_IDENTIFIER.IndexDecodeError,
+            self.internet.extend(0).decodeIndexAt,
+            len(self.internet),
+        )
+
+    def test_decodeIndexAt_IndexDecodeError_if_OID_is_too_short(self):
+        self.assertRaises(
+            OBJECT_IDENTIFIER.IndexDecodeError,
+            self.internet.decodeIndexAt,
+            len(self.internet),
+            INTEGER,
+        )
+
+    def test_decodeIndexAt_infers_length_of_IMPLIED_OCTET_STRING(self):
+        data = b"test data"
+        oid = self.internet.extend(*data)
+        index = oid.decodeIndexAt(
+            len(self.internet),
+            OCTET_STRING,
+            implied=True,
+        )
+
+        self.assertEqual(index[0], OCTET_STRING(data))
+
+    def test_decodeIndexAt_reads_length_for_OCTET_STRING(self):
+        data = b"test data"
+        oid = self.internet.extend(len(data), *data)
+        index = oid.decodeIndexAt(
+            len(self.internet),
+            OCTET_STRING,
+            implied=False,
+        )
+
+        self.assertEqual(index[0], OCTET_STRING(data))
+
+    def test_decodeIndexAt_reads_nothing_for_NULL(self):
+        index = self.internet.decodeIndexAt(len(self.internet), NULL)
+        self.assertEqual(index[0], NULL())
+
+    def test_decodeIndexAt_infers_length_of_IMPLIED_OBJECT_IDENTIFIER(self):
+        oid = self.internet.extend(*self.internet)
+        index = oid.decodeIndexAt(
+            len(self.internet),
+            OBJECT_IDENTIFIER,
+            implied=True,
+        )
+
+        self.assertEqual(index[0], self.internet)
+
+    def test_decodeIndexAt_reads_length_for_OBJECT_IDENTIFIER(self):
+        oid = self.internet.extend(len(self.internet), *self.internet)
+        index = oid.decodeIndexAt(
+            len(self.internet),
+            OBJECT_IDENTIFIER,
+            implied=False,
+        )
+
+        self.assertEqual(index[0], self.internet)
+
+    def test_decodeIndex_restricts_first_two_subidentifiers(self):
+        _ = self.internet.extend(2, 39).decodeIndexAt(
+            len(self.internet),
+            OBJECT_IDENTIFIER,
+            implied=True,
+        )
+
+        self.assertRaises(
+            OBJECT_IDENTIFIER.IndexDecodeError,
+            self.internet.extend(3).decodeIndexAt,
+            len(self.internet),
+            OBJECT_IDENTIFIER,
+            implied=True,
+        )
+
+        self.assertRaises(
+            OBJECT_IDENTIFIER.IndexDecodeError,
+            self.internet.extend(2, 40).decodeIndexAt,
+            len(self.internet),
+            OBJECT_IDENTIFIER,
+            implied=True,
+        )
+
+    def test_decodeIndex_implied_only_affects_the_last_argument(self):
+        data1 = b"something something"
+        data2 = b"something else"
+        oid = self.internet.extend(len(data1), *data1, *data2)
+
+        index = oid.decodeIndexAt(
+            len(self.internet),
+            OCTET_STRING,
+            OCTET_STRING,
+            implied=True,
+        )
 
     def test_null_OID_decodes_to_zero_dot_zero(self):
         oid = OBJECT_IDENTIFIER.decodeExact(b"\x06\x01\x00")

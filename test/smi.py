@@ -399,6 +399,24 @@ class OIDTest(unittest.TestCase):
         index = oid.getIndex(self.internet, OctetString, implied=True)
         self.assertEqual(index.data, data)
 
+    def test_getIndexAt_accepts_int_for_position_instead_of_prefix(self):
+        oid = self.internet.extend(4)
+        index = oid.getIndexAt(len(self.internet))
+        self.assertIsInstance(index, Integer)
+        self.assertEqual(index.value, 4)
+
+    def test_getIndexAt_works_with_non_integer_types(self):
+        data = b"OCTET STRING"
+        oid = self.internet.extend(len(data), *data)
+        index = oid.getIndexAt(len(self.internet), OctetString)
+        self.assertEqual(index.data, data)
+
+    def test_getIndexAt_uses_the_implied_argument(self):
+        data = b"OCTET STRING"
+        oid = self.internet.extend(*data)
+        index = oid.getIndexAt(len(self.internet), OctetString, implied=True)
+        self.assertEqual(index.data, data)
+
 class ZeroDotZeroTest(unittest.TestCase):
     def test_contains_two_zeros(self):
         self.assertEqual(len(zeroDotZero), 2)
