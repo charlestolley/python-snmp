@@ -51,4 +51,4 @@ class AesCfb128(PrivProtocol):
         iv = self.packIV(engineBoots, engineTime, salt)
         ciphertext = Encryptor(self.CIPHER).encrypt(data, self.key, iv)
 
-        return ciphertext, salt
+        return ciphertext[:len(data)], salt
