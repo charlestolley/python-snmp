@@ -50,7 +50,7 @@ class AesCfb(PrivProtocol):
         iv = self.packIV(engineBoots, engineTime, salt)
         ciphertext = Encryptor(self.CIPHER).encrypt(data, self.key, iv)
 
-        return ciphertext, salt
+        return ciphertext[:len(data)], salt
 
 class AesCfb128(AesCfb):
     ALGORITHM = OID.parse("1.3.6.1.6.3.10.1.2.4")
