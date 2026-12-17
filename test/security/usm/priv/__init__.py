@@ -127,6 +127,21 @@ def makeAesCfb128Test(AesCfb128):
             tag, contents, _ = decode(plaintext)
             self.assertEqual(contents, self.data)
 
+        def test_the_ciphertext_is_the_same_length_as_the_plaintext(self):
+            privKey = self.authProtocol.localize(self.secret, self.engineID)
+            priv = self.privProtocol(privKey)
+
+            original = b"This string must not contain a multiple of 16 chars"
+            self.assertNotEqual(len(original) % 16, 0)
+
+            ciphertext, msgPrivParameters = priv.encrypt(
+                original,
+                self.engineBoots,
+                self.engineTime,
+            )
+
+            self.assertEqual(len(original), len(ciphertext))
+
     return AesCfb128Test
 
 def makeDesCbcTest(DesCbc):
